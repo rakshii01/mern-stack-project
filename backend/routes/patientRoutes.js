@@ -1,26 +1,21 @@
 const express = require("express");
-const router = express.Router();
 const Patient = require("../models/Patient");
+const auth = require("../middleware/authMiddleware");
+const role = require("../middleware/roleMiddleware");
 
-// Add Patient
-router.post("/", async (req, res) => {
-    try {
-        const newPatient = new Patient(req.body);
-        await newPatient.save();
-        res.status(201).json(newPatient);
-    } catch (error) {
-        res.status(500).json({ message: error.message });
-    }
+const router = express.Router();
+
+// Only admin & receptionist can add patients
+router.post("/", auth, role(["admin", "receptionist"]), async (req, res) => {
+  const patient = new Patient(req.body);
+  await patient.save();
+  res.json(patient);
 });
 
-// Get All Patients
-router.get("/", async (req, res) => {
-    try {
-        const patients = await Patient.find();
-        res.json(patients);
-    } catch (error) {
-        res.status(500).json({ message: error.message });
-    }
+// All logged-in users can view patients
+router.get("/", auth, async (req, res) => {
+  const patients = await Patient.find();
+  res.json(patients);
 });
 
 module.exports = router;

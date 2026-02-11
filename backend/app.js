@@ -4,21 +4,13 @@ const cors = require("cors");
 
 const app = express();
 
-// Middleware
 app.use(cors());
 app.use(express.json());
 
-// MongoDB Connection
 mongoose.connect("mongodb://127.0.0.1:27017/hospitalDB")
-.then(() => console.log("MongoDB Connected Successfully"))
-.catch(err => console.log(err));
+.then(() => console.log("MongoDB Connected"));
 
-// Routes
-const patientRoutes = require("./routes/patientRoutes");
-app.use("/api/patients", patientRoutes);
+app.use("/api/auth", require("./routes/authRoutes"));
+app.use("/api/patients", require("./routes/patientRoutes"));
 
-// Server
-const PORT = 5000;
-app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
-});
+app.listen(5000, () => console.log("Server running on port 5000"));
